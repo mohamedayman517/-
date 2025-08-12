@@ -1,0 +1,25 @@
+/* Custom theme colors and utility classes for vibrant look */
+:root {
+  --main-gradient: linear-gradient(90deg,#ff512f 0%,#dd2476 100%);
+  --main-color: #ff512f;
+  --accent-color: #dd2476;
+  --bg-light: #f6f7fb;
+}
+.bg-main-gradient {
+  background: var(--main-gradient) !important;
+}
+.text-main {
+  color: var(--main-color) !important;
+}
+.text-accent {
+  color: var(--accent-color) !important;
+}
+.bg-accent {
+  background: var(--accent-color) !important;
+}
+.bg-light {
+  background: var(--bg-light) !important;
+}
+.shadow-strong {
+  box-shadow: 0 8px 32px 0 rgba(221,36,118,0.2);
+}

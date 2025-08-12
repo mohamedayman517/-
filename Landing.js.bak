@@ -1,0 +1,32 @@
+import React from 'react';
+import { FaChalkboardTeacher, FaBookOpen, FaUserGraduate, FaBell } from 'react-icons/fa';
+import 'animate.css';
+import '../custom-theme.css';
+
+export default function Landing() {
+  return (
+    <div className="min-vh-100 d-flex flex-column justify-content-center align-items-center bg-main-gradient animate__animated animate__fadeIn">
+      <div className="container text-center py-5">
+        <h1 className="display-3 fw-bold text-white mb-3 animate__animated animate__zoomIn animate__delay-1s">
+          منصة الكورسات العصرية
+        </h1>
+        <h2 className="mb-4 text-light animate__animated animate__fadeInDown animate__delay-2s">
+          للأستاذ والطلاب: تعليم، تفاعل، تقييم، إشعارات
+        </h2>
+        <div className="d-flex justify-content-center gap-4 mb-5 animate__animated animate__fadeInUp animate__delay-3s">
+          <span className="bg-light rounded-circle shadow-strong p-4 fs-1 text-main"><FaChalkboardTeacher /></span>
+          <span className="bg-light rounded-circle shadow-strong p-4 fs-1 text-accent"><FaBookOpen /></span>
+          <span className="bg-light rounded-circle shadow-strong p-4 fs-1 text-main"><FaUserGraduate /></span>
+          <span className="bg-light rounded-circle shadow-strong p-4 fs-1 text-accent"><FaBell /></span>
+        </div>
+        <a href="/login" className="btn btn-lg btn-light px-5 py-3 shadow-strong animate__animated animate__pulse animate__infinite">
+          ابدأ الآن
+          <i className="fa fa-arrow-left ms-3"></i>
+        </a>
+      </div>
+      <footer className="mt-auto text-center text-white-50 pb-3 animate__animated animate__fadeInUp animate__delay-4s">
+        &copy; {new Date().getFullYear()} منصة الأستاذ للكورسات
+      </footer>
+    </div>
+  );
+}
