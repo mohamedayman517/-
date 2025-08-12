@@ -1,0 +1,245 @@
+import React, { useState, useRef, useEffect } from "react";
+import { useWebSocketContext } from "../contexts/WebSocketContext";
+import { useNavigate } from "react-router-dom";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { 
+  faBell, 
+  faCircle, 
+  faCheck, 
+  faTrashAlt,
+  faCheckDouble
+} from "@fortawesome/free-solid-svg-icons";
+import "./NotificationBell.css";
+
+const NotificationBell = () => {
+  const navigate = useNavigate();
+  const [showDropdown, setShowDropdown] = useState(false);
+  const dropdownRef = useRef(null);
+  
+  const {
+    notifications = [],
+    unreadCount = 0,
+    isLoading = false,
+    markAsRead,
+    markAllAsRead,
+    refreshNotifications
+  } = useWebSocketContext();
+  
+  // Toggle dropdown visibility
+  const toggleDropdown = () => {
+    if (showDropdown) {
+      setShowDropdown(false);
+    } else {
+      refreshNotifications();
+      setShowDropdown(true);
+    }
+  };
+  
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setShowDropdown(false);
+      }
+    };
+    
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+  
+  // Handle notification click
+  const handleNotificationClick = async (notification) => {
+    try {
+      // Mark as read if unread
+      if (!notification.read) {
+        await markAsRead(notification._id);
+      }
+      
+      // Navigate based on notification type
+      if (notification.metadata?.url) {
+        navigate(notification.metadata.url);
+      } else if (notification.type === 'exam_submission') {
+        navigate(`/exams/${notification.metadata?.examId || ''}`);
+      } else if (notification.type === 'booking_request') {
+        navigate('/bookings');
+      }
+      
+      // Close dropdown
+      setShowDropdown(false);
+    } catch (error) {
+      console.error('Error handling notification click:', error);
+    }
+  };
+  
+  // Format notification time
+  const formatTimeAgo = (dateString) => {
+    if (!dateString) return '';
+    
+    const date = new Date(dateString);
+    if (isNaN(date.getTime())) return '';
+    
+    const now = new Date();
+    const seconds = Math.floor((now - date) / 1000);
+    
+    const intervals = {
+      سنة: 31536000,
+      شهر: 2592000,
+      أسبوع: 604800,
+      يوم: 86400,
+      ساعة: 3600,
+      دقيقة: 60
+    };
+    
+    for (const [unit, secondsInUnit] of Object.entries(intervals)) {
+      const interval = Math.floor(seconds / secondsInUnit);
+      if (interval >= 1) {
+        return `منذ ${interval} ${unit}${interval === 1 ? '' : ''}`;
+      }
+    }
+    
+    return 'الآن';
+  };
+  
+  // Get icon based on notification type
+  const getNotificationIcon = (type) => {
+    switch (type) {
+      case 'exam_submission':
+        return '📝';
+      case 'booking_request':
+        return '📅';
+      case 'system_alert':
+        return '⚠️';
+      case 'student_registration':
+        return '👤';
+      default:
+        return '🔔';
+    }
+  };
+  
+  // Handle mark all as read
+  const handleMarkAllAsRead = async (e) => {
+    e.stopPropagation();
+    try {
+      await markAllAsRead();
+    } catch (error) {
+      console.error('Error marking all as read:', error);
+    }
+  };
+  
+  // Handle refresh notifications
+  const handleRefresh = (e) => {
+    e.stopPropagation();
+    refreshNotifications();
+  };
+
+  return (
+    <div className="notification-bell-container" ref={dropdownRef}>
+      <div 
+        className={`notification-bell ${unreadCount > 0 ? 'has-unread' : ''}`}
+        onClick={toggleDropdown}
+      >
+        <FontAwesomeIcon icon={faBell} />
+        {unreadCount > 0 && (
+          <span className="badge">{unreadCount > 9 ? '9+' : unreadCount}</span>
+        )}
+      </div>
+      
+      {showDropdown && (
+        <div className="notification-dropdown">
+          <div className="notification-header">
+            <h5>الإشعارات</h5>
+            <div className="notification-actions">
+              <button 
+                className="btn btn-link btn-sm" 
+                onClick={handleRefresh}
+                disabled={isLoading}
+                title="تحديث"
+              >
+                <FontAwesomeIcon icon={faCircle} spin={isLoading} />
+              </button>
+              <button 
+                className="btn btn-link btn-sm" 
+                onClick={handleMarkAllAsRead}
+                disabled={isLoading || unreadCount === 0}
+                title="تعيين الكل كمقروء"
+              >
+                <FontAwesomeIcon icon={faCheckDouble} />
+              </button>
+            </div>
+          </div>
+          
+          <div className="notification-list">
+            {isLoading ? (
+              <div className="text-center py-3">
+                <div className="spinner-border text-primary" role="status">
+                  <span className="visually-hidden">جاري التحميل...</span>
+                </div>
+              </div>
+            ) : notifications.length === 0 ? (
+              <div className="text-center py-3 text-muted">
+                لا توجد إشعارات
+              </div>
+            ) : (
+              notifications.map((notification) => (
+                <div 
+                  key={notification._id}
+                  className={`notification-item ${!notification.read ? 'unread' : ''}`}
+                  onClick={() => handleNotificationClick(notification)}
+                >
+                  <div className="notification-icon">
+                    {getNotificationIcon(notification.type)}
+                  </div>
+                  <div className="notification-content">
+                    <div className="notification-title">
+                      {notification.title}
+                      {!notification.read && (
+                        <span className="unread-indicator">
+                          <FontAwesomeIcon icon={faCircle} />
+                        </span>
+                      )}
+                    </div>
+                    <div className="notification-message">
+                      {notification.message}
+                    </div>
+                    <div className="notification-time">
+                      {formatTimeAgo(notification.createdAt)}
+                    </div>
+                  </div>
+                  <div className="notification-actions">
+                    {!notification.read && (
+                      <button 
+                        className="btn btn-link btn-sm mark-as-read"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          markAsRead(notification._id);
+                        }}
+                        title="تعيين كمقروء"
+                      >
+                        <FontAwesomeIcon icon={faCheck} />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+          
+          {notifications.length > 0 && (
+            <div className="notification-footer">
+              <button 
+                className="btn btn-link btn-sm w-100 text-center"
+                onClick={() => navigate('/notifications')}
+              >
+                عرض الكل
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default NotificationBell;

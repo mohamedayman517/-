@@ -1,0 +1,150 @@
+/* Modal Styles */
+.modal-backdrop-custom {
+  background: rgba(0, 0, 0, 0.8) !important;
+  backdrop-filter: blur(5px) !important;
+  -webkit-backdrop-filter: blur(5px) !important;
+  animation: fadeIn 0.3s ease-out !important;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.modal-content-custom {
+  border-radius: 20px !important;
+  border: none !important;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4) !important;
+  overflow: hidden !important;
+  background: white !important;
+  transform: scale(1) !important;
+  transition: all 0.3s ease !important;
+}
+
+.modal-header-custom {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  border: none !important;
+  position: relative !important;
+}
+
+.modal-body-custom {
+  padding: 2rem !important;
+  background: white !important;
+}
+
+.form-control-custom {
+  border: 2px solid #e9ecef;
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  background: #f8f9fa;
+  font-family: "Cairo", sans-serif;
+}
+
+.form-control-custom:focus {
+  border-color: #667eea;
+  box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+  background: white;
+  transform: translateY(-1px);
+}
+
+.form-control-custom::placeholder {
+  color: #6c757d;
+  opacity: 0.8;
+}
+
+.form-label-custom {
+  font-weight: 600;
+  color: #495057;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+
+.btn-primary-custom {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+  border-radius: 12px;
+  padding: 12px 30px;
+  font-weight: 600;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
+
+.btn-primary-custom:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+}
+
+.btn-secondary-custom {
+  background: #6c757d;
+  border: none;
+  border-radius: 12px;
+  padding: 12px 30px;
+  font-weight: 600;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+}
+
+.btn-secondary-custom:hover {
+  background: #5a6268;
+  transform: translateY(-1px);
+}
+
+/* Animation Classes */
+.animate__fadeInUp {
+  animation-duration: 0.5s;
+  animation-fill-mode: both;
+  animation-name: fadeInUp;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 40px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* RTL Support */
+[dir="rtl"] .modal-header-custom .btn-close {
+  left: 20px;
+  right: auto;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .modal-dialog {
+    width: 95% !important;
+    margin: 10px auto !important;
+    max-width: none !important;
+  }
+
+  .modal-body-custom {
+    padding: 1.5rem !important;
+  }
+
+  .modal-header-custom {
+    padding: 1.5rem !important;
+  }
+
+  .btn-primary-custom,
+  .btn-secondary-custom {
+    padding: 10px 20px !important;
+    font-size: 0.9rem !important;
+    min-width: 100px !important;
+  }
+
+  .form-control-custom {
+    padding: 10px 14px !important;
+    font-size: 0.95rem !important;
+  }
+}
