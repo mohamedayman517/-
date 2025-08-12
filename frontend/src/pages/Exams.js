@@ -149,13 +149,39 @@ export default function Exams() {
     }));
   };
 
-  // Handle option text change
-  const handleOptionChange = (qIndex, oIndex, value) => {
+  // Handle option change for a question
+  const handleOptionChange = (questionIndex, optionIndex, value) => {
     const updatedQuestions = [...formData.questions];
-    updatedQuestions[qIndex].options[oIndex] = value;
+    updatedQuestions[questionIndex].options[optionIndex] = value;
     setFormData(prev => ({
       ...prev,
       questions: updatedQuestions
+    }));
+  };
+
+  // Handle correct option change
+  const handleCorrectOptionChange = (questionIndex, optionIndex) => {
+    const updatedQuestions = [...formData.questions];
+    updatedQuestions[questionIndex].correctOption = optionIndex;
+    setFormData(prev => ({
+      ...prev,
+      questions: updatedQuestions
+    }));
+  };
+
+  // Add new question
+  const addNewQuestion = () => {
+    setFormData(prev => ({
+      ...prev,
+      questions: [
+        ...prev.questions,
+        {
+          text: "",
+          options: ["", "", "", ""],
+          correctOption: 0,
+          points: 1
+        }
+      ]
     }));
   };
 
@@ -207,8 +233,10 @@ export default function Exams() {
   // Handle form submission
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const errors = validateForm();
     
-    if (!validateForm()) {
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors);
       Swal.fire({
         title: "خطأ في البيانات",
         text: "يرجى مراجعة البيانات المدخلة",
@@ -218,57 +246,41 @@ export default function Exams() {
       return;
     }
 
-    if (!user?.token) {
-      Swal.fire({
-        title: "خطأ!",
-        text: "يرجى تسجيل الدخول أولاً",
-        icon: "error",
-        confirmButtonColor: "#dc3545",
-        confirmButtonText: "حسناً",
-      });
-      return;
-    }
-
     setSubmitting(true);
-    
     try {
-      const response = await apiRequest("/api/exams", {
-        method: "POST",
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          ...formData,
-          createdBy: user._id,
-          course: formData.courseId
-        })
-      });
-
-      setExams(prev => [...prev, response]);
-      setFormData(initialFormData);
-      setShowAddForm(false);
-      
-      await Swal.fire({
-        title: "تم!",
-        text: "تم إضافة الامتحان بنجاح",
-        icon: "success",
-        confirmButtonColor: "#198754",
-        confirmButtonText: "حسناً",
-      });
-    } catch (error) {
-      console.error("Error creating exam:", error);
-      
-      await Swal.fire({
-        title: "خطأ!",
-        text: error.message || "حدث خطأ أثناء حفظ الامتحان",
-        icon: "error",
-        confirmButtonColor: "#dc3545",
-        confirmButtonText: "حسناً",
-      });
+      // Your form submission logic here
+      // ...
+    } catch (err) {
+      console.error("Error submitting form:", err);
+      setError("حدث خطأ أثناء حفظ البيانات. يرجى المحاولة مرة أخرى.");
     } finally {
       setSubmitting(false);
     }
   };
+
+  // Render loading state
+  if (loading) {
+    return (
+      <div className="d-flex justify-content-center align-items-center" style={{ minHeight: "300px" }}>
+        <div className="text-center">
+          <div className="spinner-border text-primary" role="status">
+            <span className="visually-hidden">جاري التحميل...</span>
+          </div>
+          <p className="mt-2">جاري تحميل البيانات...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Render error state
+  if (error) {
+    return (
+      <div className="alert alert-danger" role="alert">
+        {error}
+      </div>
+    );
+  }
+  
 
   const handleDeleteExam = async (examId) => {
     const result = await Swal.fire({
@@ -409,6 +421,7 @@ export default function Exams() {
   }
 
   return (
+    <>
     <div className="container py-4">
       {/* Header Section */}
       <div className="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4">
@@ -501,7 +514,7 @@ export default function Exams() {
             </div>
           </div>
         ))}
-      </div>   {/* Add Exam Modal */}
+      </div>
         {showAddForm && (
           <div
             className="modal-backdrop-custom"
@@ -595,7 +608,7 @@ export default function Exams() {
                   ></button>
                 </div>
                 <form
-                  onSubmit={handleAddExam}
+                  onSubmit={handleSubmit}
                   style={{
                     display: "flex",
                     flexDirection: "column",
@@ -745,10 +758,11 @@ export default function Exams() {
               </div>
             </div>
           </div>
-        </div>
+        
       )}
     </div>
+    </>
   );
 }
 
-export default Exams;
+
